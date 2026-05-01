@@ -1,85 +1,115 @@
-# Modelo de projeto de ciência de dados
+# Lab Demand Forecasting
 
-Modelo de projeto de ciência de dados para ser utilizado como referência em projetos
-futuros.
+Production-style machine learning project for laboratory demand forecasting.
 
-Inspiração: [Cookiecutter Data Science](https://drivendata.github.io/cookiecutter-data-science/)
+The repository is organized for scriptable DS/MLE workflows: notebooks are kept
+for exploration, while reusable code, feature engineering, training, and
+pipelines live under `src/` and `scripts/`.
 
-Clique no botão **Use this template** para criar um novo repositório com base neste modelo.
+## Project Goal
 
-## Organização do projeto
+Predict next-day laboratory demand to support staffing, equipment planning, and
+operational capacity decisions.
 
+Primary target:
+
+- `exams_count_next_day`: number of exams per laboratory on the next day.
+
+Secondary target for later experiments:
+
+- `total_testing_cost_next_day`: total testing cost per laboratory on the next
+  day.
+
+The first modeling phase will aggregate transactions by laboratory and service
+date, create lag and rolling-window features, and compare models against a
+naive previous-week baseline.
+
+## Modeling Principles
+
+- Use time-based splits only. Do not use random train/test splits.
+- Compare every model against a naive operational baseline.
+- Track MAE, RMSE, R2, and WAPE.
+- Keep training workflows scriptable and reproducible.
+- Avoid leakage when creating lag, rolling, and target-shifted features.
+
+## Project Structure
+
+```text
+├── .env.example          <- Example environment variables
+├── .gitignore            <- Files and directories ignored by Git
+├── pyproject.toml        <- Project metadata and Python dependencies
+├── README.md             <- Main project documentation
+|
+├── data
+│   ├── raw               <- Original local data files, not versioned
+│   └── processed         <- Processed datasets, not versioned
+|
+├── models                <- Trained models and model artifacts
+|
+├── notebooks             <- Exploratory notebooks only
+|
+├── references            <- Data dictionaries and project reference material
+|
+├── reports
+│   └── figures           <- Generated plots and report figures
+|
+├── scripts
+│   └── train.py          <- Training entrypoint placeholder
+|
+└── src                   <- Reusable project code
+    ├── data              <- Data loading and validation code
+    ├── features          <- Feature engineering code
+    ├── models            <- Model definitions and utilities
+    ├── pipelines         <- Pipeline orchestration code
+    ├── config.py         <- Central project paths and configuration
+    └── plots.py          <- Plotting helpers
 ```
-├── .env               <- Arquivo de variáveis de ambiente (não versionar)
-├── .gitignore         <- Arquivos e diretórios a serem ignorados pelo Git
-├── ambiente.yml       <- O arquivo de requisitos para reproduzir o ambiente de análise
-├── LICENSE            <- Licença de código aberto se uma for escolhida
-├── README.md          <- README principal para desenvolvedores que usam este projeto.
-|
-├── dados              <- Arquivos de dados para o projeto.
-|
-├── modelos            <- Modelos treinados e serializados, previsões de modelos ou resumos de modelos
-|
-├── notebooks          <- Cadernos Jupyter. A convenção de nomenclatura é um número (para ordenação),
-│                         as iniciais do criador e uma descrição curta separada por `-`, por exemplo
-│                         `01-fb-exploracao-inicial-de-dados`.
-│
-|   └──src             <- Código-fonte para uso neste projeto.
-|      │
-|      ├── __init__.py  <- Torna um módulo Python
-|      ├── config.py    <- Configurações básicas do projeto
-|      └── graficos.py  <- Scripts para criar visualizações exploratórias e orientadas a resultados
-|
-├── referencias        <- Dicionários de dados, manuais e todos os outros materiais explicativos.
-|
-├── relatorios         <- Análises geradas em HTML, PDF, LaTeX, etc.
-│   └── imagens        <- Gráficos e figuras gerados para serem usados em relatórios
+
+## Environment Setup
+
+This project uses `uv` for fast, reproducible Python environment management.
+
+Install `uv` if needed:
+
+```bash
+curl -Ls https://astral.sh/uv/install.sh | sh
 ```
 
-## Configuração do ambiente
+Create and activate the virtual environment:
 
-1. Faça o clone do repositório que será criado a partir deste modelo.
+```bash
+uv venv
+source .venv/bin/activate
+```
 
-    ```bash
-    git clone ENDERECO_DO_REPOSITORIO
-    ```
+Install project dependencies:
 
-2. Crie um ambiente virtual para o seu projeto utilizando o gerenciador de ambientes de sua preferência.
+```bash
+uv sync
+```
 
-    a. Caso esteja utilizando o `conda`, exporte as dependências do ambiente para o arquivo `ambiente.yml`:
+Copy the environment variable template if local configuration is needed:
 
-      ```bash
-      conda env export > ambiente.yml
-      ```
+```bash
+cp .env.example .env
+```
 
-    b. Caso esteja utilizando outro gerenciador de ambientes, exporte as dependências
-    para o arquivo `requirements.txt` ou outro formato de sua preferência. Adicione o
-    arquivo ao controle de versão, removendo o arquivo `ambiente.yml`.
+## Data
 
-3. Verifique o arquivo `notebooks/01-fb-exemplo.ipynb` para exemplos
-de uso do código.
-4. Renomeie o arquivo `notebooks/01-fb-exemplo.ipynb` para um nome
-mais apropriado ao seu projeto. E siga a convenção de nomenclatura para os demais
-notebooks.
-5. Remova arquivos de exemplo e adicione os arquivos de dados e notebooks do seu
-projeto.
-6. Verifique o arquivo `notebooks/src/config.py` para configurações básicas do projeto.
-Modifique conforme necessário, adicionando ou removendo caminhos de arquivos e
-diretórios.
-7. Atualize o arquivo `referencias/01_dicionario_de_dados.md` com o dicionário de dados
-do seu projeto.
-8. Atualize o `README.md` com informações sobre o seu projeto.
-9. Adicione uma licença ao projeto. Clique
-[aqui](https://docs.github.com/pt/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
-se precisar de ajuda para escolher uma licença.
-10. Renomeie o arquivo `.env.exemplo` para `.env`
-11. Adicione variáveis de ambiente sensíveis ao arquivo `.env`.
+Place raw CSV files in `data/raw/`:
 
-Por padrão, o arquivo `.gitignore` já está configurado para ignorar arquivos de dados e
-arquivos de Notebook (para aqueles que usam ferramentas como
-[Jupytext](https://jupytext.readthedocs.io/en/latest/) e similares). Adicione ou remova
-outros arquivos e diretórios do `.gitignore` conforme necessário. Caso deseje adicionar
-forçadamente um Notebook ao controle de versão, faça um commit forçado com o
-comando `git add --force NOME_DO_ARQUIVO.ipynb`.
+- `data/raw/transactional_data.csv`
+- `data/raw/test_data.csv`
+- `data/raw/DemographicData_ZCTAs.csv`
+- `data/raw/EconomicData_ZCTAs.csv`
+- `data/raw/df_geocode.csv`
 
-Para mais informações sobre como usar Git e GitHub, [clique aqui](https://cienciaprogramada.com.br/2021/09/guia-definitivo-git-github/). Sobre ambientes virtuais, [clique aqui](https://cienciaprogramada.com.br/2020/08/ambiente-virtual-projeto-python/).
+Raw and processed data are intentionally ignored by Git.
+
+## MLE Rules
+
+- Keep notebooks for exploration only.
+- Put reusable code in `src/`.
+- Make training and batch workflows scriptable through `scripts/`.
+- Store trained artifacts in `models/`.
+- Use central configuration for paths and project settings.

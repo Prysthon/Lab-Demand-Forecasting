@@ -1,0 +1,25 @@
+[project]
+name = "lab-demand-forecasting"
+version = "0.1.0"
+description = "Production-style machine learning project for laboratory demand forecasting."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "ipykernel",
+    "jupyterlab",
+    "lightgbm",
+    "matplotlib",
+    "notebook",
+    "numpy",
+    "openpyxl",
+    "pandas",
+    "scikit-learn",
+    "seaborn",
+    "uvicorn",
+    "xgboost",
+    "xlrd",
+]
+
+[tool.uv]
+package = false
