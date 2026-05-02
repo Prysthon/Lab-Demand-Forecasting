@@ -26,3 +26,12 @@ def run(
     print(f"Saved modeling data to {modeling_output_path}")
     print(f"Daily demand rows: {len(daily_demand):,}")
     print(f"Modeling rows: {len(modeling_data):,}")
+
+
+def main() -> None:
+    """Run the processed dataset creation pipeline."""
+    run()
+
+
+if __name__ == "__main__":
+    main()

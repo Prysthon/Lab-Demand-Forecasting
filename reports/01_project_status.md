@@ -95,6 +95,12 @@ Entrypoint:
 uv run python scripts/process_data.py
 ```
 
+Alternative module entrypoint:
+
+```bash
+uv run python -m src.pipelines.make_dataset
+```
+
 Generated local outputs:
 
 - `data/processed/lab_daily_demand.csv`
@@ -112,12 +118,16 @@ Latest observed output sizes:
 Implemented:
 
 - `notebooks/01-data-understanding-and-processing.ipynb`
+- `notebooks/02-regression-baseline-and-metrics.ipynb`
+- `notebooks/03-model-improvement-experiments.ipynb`
 
 Purpose:
 
 - explain what the pipeline does;
 - show how each function works;
 - inspect raw and processed data;
+- explain model metrics and baseline comparisons;
+- test improvement experiments without changing the official model;
 - keep reusable logic out of the notebook.
 
 ## Modeling Direction
@@ -135,7 +145,15 @@ Recommended first benchmark:
 
 Recommended first ML model:
 
-- `LinearRegression` as a simple baseline.
+- `LinearRegression` as a simple baseline and presentation-friendly model.
+
+Current official model:
+
+- `LinearRegression`
+- negative predictions are clipped to zero during evaluation because demand
+  cannot be negative.
+- the current modeling setup assumes forecasts are produced after same-day
+  laboratory activity is available.
 
 Next model candidates:
 
@@ -162,9 +180,14 @@ Metrics:
 
 The naive baseline should be evaluated before ML models.
 
-## Next Development Step
+Latest official metrics are saved under:
 
-Implement the first training module and script:
+- `reports/model_metrics.csv`
+- `reports/model_metrics.json`
+
+## Current Training Module
+
+Implemented the first training module and script:
 
 - load `data/processed/modeling_data.csv`;
 - create a time-based split;
@@ -172,20 +195,51 @@ Implement the first training module and script:
 - train `LinearRegression`;
 - compare metrics;
 - save metrics under `reports/`;
-- later save trained model artifacts under `models/`.
 
-Candidate files:
+Implemented files:
 
 - `src/models/metrics.py`
 - `src/models/baselines.py`
 - `src/models/train.py`
 - `scripts/train.py`
 
+Entrypoint:
+
+```bash
+uv run python scripts/train.py
+```
+
+Latest official holdout metrics:
+
+| model | split | MAE | RMSE | R2 | WAPE |
+| --- | --- | ---: | ---: | ---: | ---: |
+| exams_count_lag_7 | test | 19.22 | 32.64 | 0.278 | 0.827 |
+| linear_regression | test | 14.92 | 23.65 | 0.621 | 0.642 |
+
+Exploratory notebook results show that gradient boosting can improve the
+metrics, but the official project model remains `LinearRegression` for
+presentation simplicity.
+
+## Pre-Deploy Assessment
+
+The project is ready for a simple baseline presentation or local batch demo.
+The data pipeline and training pipeline are scriptable, metrics are saved, and
+the evaluation uses time-based splits.
+
+Remaining items before a production deployment:
+
+- save and load a trained model artifact under `models/`;
+- define the exact inference input contract;
+- add automated tests for data schema, leakage-safe split behavior, and metrics;
+- decide whether the business accepts the current WAPE level;
+- add monitoring for data drift and prediction error after deployment.
+
 ## Current Assessment
 
 The project is in a strong early MLE shape. It already has a reproducible
 environment, a clean source-code structure, generated datasets kept out of Git,
-an explainable notebook, and a scriptable data pipeline.
+explainable notebooks, a scriptable data pipeline, and a scriptable training
+pipeline.
 
 The most important next risk is leakage. Every modeling step should preserve
 time order and ensure that future information is not used in features.

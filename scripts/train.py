@@ -5,9 +5,11 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
+from src.models.train import run
+
 
 def main() -> None:
-    print("Training pipeline placeholder. Run `uv run python scripts/process_data.py` first.")
+    run()
 
 
 if __name__ == "__main__":

@@ -54,7 +54,8 @@ naive previous-week baseline.
 │   └── figures           <- Generated plots and report figures
 |
 ├── scripts
-│   └── train.py          <- Training entrypoint placeholder
+│   ├── process_data.py   <- Data processing entrypoint
+│   └── train.py          <- Training entrypoint
 |
 └── src                   <- Reusable project code
     ├── data              <- Data loading and validation code
@@ -114,10 +115,36 @@ Create the first processed datasets from the raw transactional file:
 uv run python scripts/process_data.py
 ```
 
+The same processing pipeline can also be run as a module:
+
+```bash
+uv run python -m src.pipelines.make_dataset
+```
+
 This writes:
 
 - `data/processed/lab_daily_demand.csv`
 - `data/processed/modeling_data.csv`
+
+## Training
+
+Train and evaluate the first regression baseline:
+
+```bash
+uv run python scripts/train.py
+```
+
+The current official model is `LinearRegression`, compared against the naive
+weekly baseline `exams_count_lag_7`. Model evaluation uses a time-based
+train/validation/test split and clips negative demand predictions to zero.
+The baseline assumes forecasts are produced after the current day's activity is
+available, so current-day demand features can be used to predict next-day
+demand.
+
+This writes:
+
+- `reports/model_metrics.csv`
+- `reports/model_metrics.json`
 
 ## MLE Rules
 

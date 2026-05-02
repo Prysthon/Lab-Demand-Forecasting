@@ -21,3 +21,5 @@ MODELS_DIR = PROJECT_DIR / "models"
 
 REPORTS_DIR = PROJECT_DIR / "reports"
 FIGURES_DIR = REPORTS_DIR / "figures"
+MODEL_METRICS_CSV = REPORTS_DIR / "model_metrics.csv"
+MODEL_METRICS_JSON = REPORTS_DIR / "model_metrics.json"
