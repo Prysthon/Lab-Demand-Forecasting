@@ -14,6 +14,9 @@ DEMOGRAPHIC_DATA = RAW_DATA_DIR / "DemographicData_ZCTAs.csv"
 ECONOMIC_DATA = RAW_DATA_DIR / "EconomicData_ZCTAs.csv"
 GEOCODE_DATA = RAW_DATA_DIR / "df_geocode.csv"
 
+LAB_DAILY_DEMAND_DATA = PROCESSED_DATA_DIR / "lab_daily_demand.csv"
+MODELING_DATA = PROCESSED_DATA_DIR / "modeling_data.csv"
+
 MODELS_DIR = PROJECT_DIR / "models"
 
 REPORTS_DIR = PROJECT_DIR / "reports"

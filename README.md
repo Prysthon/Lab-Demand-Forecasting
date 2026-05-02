@@ -106,6 +106,19 @@ Place raw CSV files in `data/raw/`:
 
 Raw and processed data are intentionally ignored by Git.
 
+## Data Processing
+
+Create the first processed datasets from the raw transactional file:
+
+```bash
+uv run python scripts/process_data.py
+```
+
+This writes:
+
+- `data/processed/lab_daily_demand.csv`
+- `data/processed/modeling_data.csv`
+
 ## MLE Rules
 
 - Keep notebooks for exploration only.

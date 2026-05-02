@@ -1,5 +1,13 @@
+import sys
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
+
+
 def main() -> None:
-    print("Training pipeline placeholder")
+    print("Training pipeline placeholder. Run `uv run python scripts/process_data.py` first.")
 
 
 if __name__ == "__main__":
